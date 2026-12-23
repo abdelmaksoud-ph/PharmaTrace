@@ -6,7 +6,7 @@
    Guarded so the file is harmless if ever loaded outside a browser
    service-worker context. */
 if (typeof self !== 'undefined' && typeof self.addEventListener === 'function') {
-  var CACHE = 'akthar-sahba-fayoum-shell-v1';
+  var CACHE = 'akthar-sahba-fayoum-shell-v2';
   var ASSETS = ['./', './index.html', './manifest.webmanifest', './eda-emblem.png', './icon-192.png', './icon-512.png'];
 
   self.addEventListener('install', function (e) {
@@ -31,8 +31,19 @@ if (typeof self !== 'undefined' && typeof self.addEventListener === 'function') 
     if (url.origin !== self.location.origin) return; // Apps Script iframe: pass through
 
     if (e.request.mode === 'navigate') {
+      // Stale-while-revalidate: serve the cached shell instantly,
+      // refresh it in the background for the next launch.
       e.respondWith(
-        fetch(e.request, { cache: 'no-cache' }).catch(function () { return caches.match('./index.html'); })
+        caches.match('./index.html').then(function (cached) {
+          var network = fetch(e.request, { cache: 'no-cache' }).then(function (resp) {
+            if (resp && resp.ok) {
+              var copy = resp.clone();
+              caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+            }
+            return resp;
+          }).catch(function () { return cached; });
+          return cached || network;
+        })
       );
       return;
     }

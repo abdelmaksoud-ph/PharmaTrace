@@ -19,20 +19,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="الأكثر سحبا">
 <title>الأكثر سحبا - فرع الفيوم</title>
+<link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;padding:0;height:100%;background:#0F1E3D}
   iframe{border:0;width:100%;height:100vh;height:100dvh;display:block}
-  /* Entrance screen (shown instantly while the app iframe loads; min 3s; not tap-dismissable) */
+  /* Entrance screen (shown instantly while the app iframe loads; lifts as soon as app data is ready; not tap-dismissable) */
   #entrance{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#0F1E3D 0%,#1B2A4A 45%,#2A6DAE 100%);overflow:hidden;transition:opacity .6s ease;cursor:default;font-family:'Cairo',Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
   #entrance *{-webkit-tap-highlight-color:transparent}
   #entrance.hide{opacity:0;pointer-events:none}
   .ent-watermark{position:absolute;width:min(88vw,520px);opacity:.08;top:50%;left:50%;transform:translate(-50%,-50%);animation:entZoom 2.4s ease-out both;pointer-events:none}
   .ent-inner{position:relative;text-align:center;padding:0 20px}
   .ent-emblem{width:118px;height:auto;animation:entIn .9s cubic-bezier(.22,1,.36,1) both;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
-  .ent-title{color:#fff;font-size:32px;font-weight:900;margin-top:18px;animation:entUp .8s .35s ease both}
+  .ent-org{color:#E8C778;font-size:16px;font-weight:900;margin-top:16px;animation:entUp .8s .2s ease both}
+  .ent-title{color:#fff;font-size:32px;font-weight:900;margin-top:10px;animation:entUp .8s .35s ease both}
   .ent-sub{color:#E8C778;font-size:12px;font-weight:700;letter-spacing:3px;margin-top:6px;animation:entUp .8s .55s ease both}
   .ent-powered{position:absolute;bottom:34px;text-align:center;animation:entUp .8s 1s ease both}
   .ent-powered .p1{color:rgba(255,255,255,.55);font-size:9.5px;font-weight:700;letter-spacing:4px;text-transform:uppercase}
@@ -41,7 +43,7 @@
   @keyframes entIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
   @keyframes entUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
   @keyframes entZoom{from{transform:translate(-50%,-50%) scale(1.15)}to{transform:translate(-50%,-50%) scale(1)}}
-  @media(max-width:560px){.ent-title{font-size:26px}.ent-emblem{width:96px}}
+  @media(max-width:560px){.ent-org{font-size:17px}.ent-title{font-size:26px}.ent-emblem{width:96px}}
 </style>
 </head>
 <body>
@@ -49,6 +51,7 @@
   <img class="ent-watermark" src="eda-emblem.png" alt="">
   <div class="ent-inner">
     <img class="ent-emblem" src="eda-emblem.png" alt="EDA">
+    <div class="ent-org">هيئة الدواء المصرية | فرع الفيوم</div>
     <div class="ent-title">الأكثر سحبا</div>
     <div class="ent-sub">FAYOUM BRANCH</div>
   </div>
@@ -66,15 +69,18 @@
     setTimeout(function () { ent.style.display = 'none'; }, 650);
   }
   function entMaybeHide() {
-    /* Minimum 3 seconds on screen, and only once the app inside is ready.
+    /* Fast entrance: hide as soon as the app inside signals that its
+       initial data has arrived (short 600ms brand beat only).
        Tapping the entrance never dismisses it. */
-    if (entReady && Date.now() - entStart >= 3000) entHide();
+    if (entReady && Date.now() - entStart >= 600) entHide();
   }
   /* Ready signal: the app posts this once its initial load finishes. */
   window.addEventListener('message', function (e) {
     if (e.data === 'akthar-app-ready') { entReady = true; entMaybeHide(); }
   });
-  if (frame) frame.addEventListener('load', function () { entReady = true; entMaybeHide(); });
+  /* Note: the iframe 'load' event alone does NOT mark ready — the app
+     posts 'akthar-app-ready' only after its initial data arrives, so
+     the entrance lifts straight onto loaded data (hard cap below). */
   /* Tapping the entrance must not dismiss or flicker it — swallow the click. */
   if (ent) ent.addEventListener('click', function (e) { e.preventDefault(); });
   setInterval(entMaybeHide, 200);
