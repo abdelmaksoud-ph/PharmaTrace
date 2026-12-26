@@ -22,3 +22,9 @@ open on their phones and desktops. It is a small, static project that:
 │   ├── icon-192.png            #   PWA icon (192px)
 │   └── icon-512.png            #   PWA icon (512px)
 └── README.md
+```
+
+> **GitHub Pages:** Settings → Pages → **Deploy from a branch** → Source
+> `main`, and in the **Folder** field type `pwa` (it is not listed in the
+> dropdown — just type it) and save. The shell's paths are relative, so
+> they work unchanged in that folder.
